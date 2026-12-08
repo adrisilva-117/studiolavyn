@@ -6,7 +6,8 @@ html.is-shooting { overflow: hidden; }
 .is-shooting .skip-link { display: none; } /* keep Tab inside the open detail page */
 
 /* What shows around the page while it pans */
-body { background: #0c0c0b; }
+body { background: var(--color-bg); }
+html.is-panning body { background: #0c0c0b; }
 
 .stage {
   background: var(--color-bg);

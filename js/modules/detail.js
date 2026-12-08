@@ -10,9 +10,25 @@ const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Detail pages that became real pages: old links (and anything people bookmarked or shared) still work.
+const MOVED = {
+  'svc-content': '/services/content-production/',
+  'svc-branding': '/services/branding-design/',
+  'svc-social': '/services/social-media-strategy/',
+  contact: '/start-a-project/',
+  founders: '/#founders',
+};
+function redirectMoved() {
+  const id = location.hash.startsWith('#/') ? decodeURIComponent(location.hash.slice(2)) : null;
+  if (id && MOVED[id]) { location.replace(MOVED[id]); return true; }
+  return false;
+}
+
 const shotIdFromHash = () => (location.hash.startsWith('#/') ? decodeURIComponent(location.hash.slice(2)) : null);
 
 export function initDetail() {
+  if (redirectMoved()) return;
+  window.addEventListener('hashchange', redirectMoved);
   const stage = document.querySelector('[data-stage]');
   const shot = document.querySelector('[data-shot-view]');
   if (!stage || !shot) return;
@@ -140,11 +156,13 @@ function initPans(stage) {
   let panning = false;
 
   document.addEventListener('click', async (e) => {
-    const link = e.target.closest('a[href^="#"]:not([href^="#/"]):not([data-no-pan])');
+    const link = e.target.closest('a[href^="#"]:not([href^="#/"]):not([data-no-pan]), a[href^="/#"]:not([data-no-pan])');
     if (!link || e.metaKey || e.ctrlKey) return;
+    const href = link.getAttribute('href');
     // Placeholder href="#" links: do nothing (otherwise the hash change would close a detail page)
-    if (link.getAttribute('href') === '#') { e.preventDefault(); return; }
-    const target = document.getElementById(link.getAttribute('href').slice(1));
+    if (href === '#') { e.preventDefault(); return; }
+    if (href.startsWith('/') && location.pathname !== '/' && location.pathname !== '/index.html') return;
+    const target = document.getElementById(href.slice(href.indexOf('#') + 1));
     if (!target) return;
     e.preventDefault();
     const root = document.documentElement;

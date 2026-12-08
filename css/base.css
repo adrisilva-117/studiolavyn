@@ -90,3 +90,6 @@ a { color: var(--color-link); text-underline-offset: 3px; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Anything marked hidden stays hidden, whatever display a component sets */
+[hidden] { display: none !important; }
